@@ -180,6 +180,7 @@ export function ExamDetail() {
             {hasMobile && !exam.pausedAt && <Link className="btn grow" to={`/lernen/mobile?exam=${exam.id}`}>Karten üben</Link>}
             {hasDesk && !exam.pausedAt && <Link className="btn grow" to={`/lernen/desk?exam=${exam.id}`}>Aufgaben üben</Link>}
             <Link className="btn grow" to={`/probeklausur/${exam.id}`}>Probeklausur</Link>
+            {hasMobile && <Link className="btn grow" to={`/notfall/${exam.id}`}>Notfall-Lernmodus</Link>}
           </div>
 
           <div className="section-title">Verlauf</div>
