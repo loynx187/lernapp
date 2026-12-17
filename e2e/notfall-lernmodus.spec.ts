@@ -77,3 +77,36 @@ test('Notfall-Lernmodus verlassen: ✕ führt zur Übersicht, Zurück führt nic
   await expect(page).not.toHaveURL(/notfall/)
   expect(errors).toEqual([])
 })
+
+test('Notfall-Lernmodus: Unsicher-Knopf und Fortschritt zurücksetzen', async ({ page }) => {
+  const errors = collectErrors(page)
+  await onboard(page)
+  await createExam(page, 'Technische Mechanik')
+  await importPackage(page)
+  await page.goto('./#/pruefungen')
+  await page.locator('a.card.link', { hasText: 'Technische Mechanik' }).click()
+  await page.getByRole('link', { name: 'Notfall-Lernmodus' }).click()
+  await page.getByLabel('Karten mischen').uncheck()
+  const start = page.getByRole('button', { name: /Karten lernen$/ })
+  const total = Number((await start.textContent())!.match(/\d+/)![0])
+  await start.click()
+
+  // Erste Karte unsicher → zählt nicht als gewusst, kommt zum Schluss wieder
+  const first = (await page.locator('.flashcard').innerText()).split('\n').pop()!.slice(0, 20)
+  await page.getByRole('button', { name: 'Antwort zeigen' }).click()
+  await page.getByRole('button', { name: 'Unsicher', exact: true }).click()
+  await expect(page.getByText('davon 1 unsicher')).toBeVisible()
+  for (let i = 0; i < total - 1; i++) {
+    await page.getByRole('button', { name: 'Antwort zeigen' }).click()
+    await page.getByRole('button', { name: 'Gewusst', exact: true }).click()
+  }
+  await expect(page.locator('.flashcard')).toContainText(first)
+  await expect(page.locator('.flashcard')).toContainText('1× unsicher')
+
+  // Zurücksetzen führt zur Auswahl zurück
+  await page.getByRole('button', { name: 'Fortschritt zurücksetzen' }).click()
+  await expect(page.getByRole('button', { name: /Karten lernen$/ })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Karten lernen$/ })).toBeVisible()
+  expect(errors).toEqual([])
+})

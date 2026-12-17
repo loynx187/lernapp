@@ -11,8 +11,20 @@ export interface CramState {
   known: string[]
   /** Wie oft eine Karte als „nicht gewusst“ markiert wurde. */
   misses: Record<string, number>
+  /** Als „unsicher“ markierte Karten: kommen erst wieder, wenn `queue` leer ist (niedrigere Priorität). */
+  later?: string[]
+  /** Wie oft eine Karte als „unsicher“ markiert wurde. */
+  unsure?: Record<string, number>
   packages: string[]
 }
+
+export type CramAnswer = boolean | 'unsure'
+
+/** Aktuelle Karte: zuerst die offenen und nicht gewussten, danach die unsicheren. */
+export const currentCram = (s: CramState): string | undefined => s.queue[0] ?? s.later?.[0]
+
+/** Noch offene Karten insgesamt. */
+export const openCram = (s: CramState) => s.queue.length + (s.later?.length ?? 0)
 
 /**
  * Karten für den Notfall-Modus: alle Karteikarten (keine Schreibtischaufgaben), nicht gelöscht – in der Reihenfolge
@@ -38,17 +50,24 @@ export function startCram(ids: string[], packages: string[], mixed: boolean, ran
   return { queue: mixed ? shuffle(ids, random) : [...ids], known: [], misses: {}, packages }
 }
 
-/** Antwort auf die aktuelle Karte: gewusst → erledigt, nicht gewusst → ans Ende der Runde. */
-export function answerCram(s: CramState, knew: boolean): CramState {
-  const [id, ...rest] = s.queue
+/**
+ * Antwort auf die aktuelle Karte: gewusst → erledigt · nicht gewusst → ans Ende der Runde ·
+ * unsicher → kommt wieder, aber erst nach allen offenen und nicht gewussten Karten.
+ */
+export function answerCram(s: CramState, answer: CramAnswer): CramState {
+  const fromQueue = s.queue.length > 0
+  const id = currentCram(s)
   if (id === undefined) return s
-  if (knew) return { ...s, queue: rest, known: [...s.known, id] }
-  return { ...s, queue: [...rest, id], misses: { ...s.misses, [id]: (s.misses[id] ?? 0) + 1 } }
+  const queue = fromQueue ? s.queue.slice(1) : s.queue
+  const later = fromQueue ? [...(s.later ?? [])] : (s.later ?? []).slice(1)
+  if (answer === true) return { ...s, queue, later, known: [...s.known, id] }
+  if (answer === 'unsure') return { ...s, queue, later: [...later, id], unsure: { ...s.unsure, [id]: (s.unsure?.[id] ?? 0) + 1 } }
+  return { ...s, queue: [...queue, id], later, misses: { ...s.misses, [id]: (s.misses[id] ?? 0) + 1 } }
 }
 
-/** Nach dem Durchgang: nur die Karten erneut, die mindestens einmal nicht gewusst waren. */
+/** Nach dem Durchgang: nur die Karten erneut, die mindestens einmal nicht gewusst oder unsicher waren. */
 export function repeatMissed(s: CramState, mixed: boolean, random = Math.random): CramState {
-  const ids = s.known.filter((id) => s.misses[id])
+  const ids = s.known.filter((id) => s.misses[id] || s.unsure?.[id])
   return { ...startCram(ids, s.packages, mixed, random) }
 }
 
