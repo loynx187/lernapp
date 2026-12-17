@@ -24,7 +24,9 @@ test('Karten im Lernschritt kommen erst nach der angezeigten Zeit wieder', async
   await onboard(page)
   await createExam(page, 'Technische Mechanik')
   await importPackage(page)
-  await page.goto('./#/lernen/mobile')
+  // Mit drei zusätzlichen Karten, damit nach der Nochmal-Karte sicher eine andere dran ist – unabhängig vom Tagesplan
+  await page.goto('./#/lernen/mobile?extra=3')
+  await expect(page.locator('.session-count')).toHaveText(/^0\/[2-9]/)
   const first = await page.locator('.flashcard').innerText()
   await revealCard(page)
   await expect(page.locator('.ratings button', { hasText: 'Nochmal' })).toContainText('min')
