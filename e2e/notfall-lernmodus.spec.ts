@@ -64,3 +64,20 @@ test('Notfall-Lernmodus: fett geschriebene Kernelemente erscheinen rot', async (
   expect(color).toBe(bad)
   expect(errors).toEqual([])
 })
+
+test('Notfall-Lernmodus verlassen: ✕ führt zur Übersicht, Zurück führt nicht wieder hinein', async ({ page }) => {
+  const errors = collectErrors(page)
+  await onboard(page)
+  await createExam(page, 'Technische Mechanik')
+  await importPackage(page)
+  await page.goto('./#/pruefungen')
+  await page.locator('a.card.link', { hasText: 'Technische Mechanik' }).click()
+  await page.getByRole('link', { name: 'Notfall-Lernmodus' }).click()
+  await page.getByRole('button', { name: /Karten lernen$/ }).click()
+  await page.getByRole('link', { name: 'Notfall-Lernmodus verlassen' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  // Zurück landet auf der Prüfungsseite, nicht wieder im Notfall-Lernmodus
+  await page.goBack()
+  await expect(page).not.toHaveURL(/notfall/)
+  expect(errors).toEqual([])
+})
