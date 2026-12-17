@@ -141,7 +141,8 @@ export function Cram() {
             </button>
           )}
           <button className="btn block" onClick={() => setState(null)}>Neue Runde einrichten</button>
-          <Link className="btn block" to={`/pruefung/${exam.id}`}>Zur Prüfung</Link>
+          <Link className="btn block" to={`/pruefung/${exam.id}`} replace>Zur Prüfung</Link>
+          <Link className="btn block" to="/" replace>Zur Übersicht</Link>
         </div>
       </>
     )
@@ -150,7 +151,7 @@ export function Cram() {
   return (
     <>
       <div className="session-top">
-        <Link className="btn ghost small" to={`/pruefung/${exam.id}`} aria-label="Notfall-Lernmodus verlassen">✕</Link>
+        <Link className="btn ghost small" to="/" replace aria-label="Notfall-Lernmodus verlassen">✕</Link>
         <Progress value={total ? state.known.length / total : 1} />
         <small className="session-count" aria-label={`${state.known.length} von ${total} gewusst`}>
           {state.known.length}/{total}
