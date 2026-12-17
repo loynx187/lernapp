@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useParams } from 'react-router-dom'
 import { db, type StudyCard } from '../lib/db'
 import { sortPackages } from '../lib/stats'
-import { answerCram, cramCards, loadCram, repeatMissed, saveCram, startCram, type CramState } from '../lib/cram'
+import { answerCram, cramCards, currentCram, loadCram, openCram, repeatMissed, saveCram, startCram, type CramAnswer, type CramState } from '../lib/cram'
 import { Rich } from '../components/Rich'
 import { SlideViewer } from '../components/SlideViewer'
 import { useActive } from '../state'
@@ -58,11 +58,11 @@ export function Cram() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!state?.queue.length || showSlide) return
+      if (!state || !openCram(state) || showSlide) return
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault()
         setRevealed(true)
-      } else if (revealed && (e.key === '1' || e.key === '2')) answer(e.key === '2')
+      } else if (revealed && ['1', '2', '3'].includes(e.key)) answer(e.key === '3' ? true : e.key === '2' ? 'unsure' : false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -76,8 +76,15 @@ export function Cram() {
   const selected = chosen ?? pkgs.map((p) => p.packageId)
   const count = all.filter((c) => selected.includes(c.packageId)).length
 
-  function answer(knew: boolean) {
-    setState((s) => (s ? answerCram(s, knew) : s))
+  function answer(a: CramAnswer) {
+    setState((s) => (s ? answerCram(s, a) : s))
+    setRevealed(false)
+    setShowSlide(false)
+  }
+
+  function reset() {
+    if (!confirm('Fortschritt dieser Runde zurücksetzen? Du kannst danach neu auswählen und von vorn beginnen.')) return
+    setState(null)
     setRevealed(false)
     setShowSlide(false)
   }
@@ -123,18 +130,18 @@ export function Cram() {
     )
   }
 
-  const total = state.queue.length + state.known.length
-  const card = byId.get(state.queue[0] ?? '')
+  const total = openCram(state) + state.known.length
+  const card = byId.get(currentCram(state) ?? '')
 
   // Fertig
-  if (!state.queue.length || !card) {
-    const missed = state.known.filter((k) => state.misses[k]).length
+  if (!openCram(state) || !card) {
+    const missed = state.known.filter((k) => state.misses[k] || state.unsure?.[k]).length
     return (
       <>
         <PageHeader back eyebrow={exam.name} title="Notfall-Lernmodus" />
         <div className="card empty stack">
           <h2>Alle {state.known.length} Karten gewusst!</h2>
-          <p className="muted">{missed ? `${missed} davon brauchten mehr als einen Anlauf.` : 'Alles beim ersten Mal gewusst.'}</p>
+          <p className="muted">{missed ? `${missed} davon waren nicht gewusst oder unsicher.` : 'Alles beim ersten Mal sicher gewusst.'}</p>
           {missed > 0 && (
             <button className="btn primary block" onClick={() => setState(repeatMissed(state, mixed))}>
               Schwierige Karten nochmal ({missed})
@@ -156,14 +163,15 @@ export function Cram() {
         <small className="session-count" aria-label={`${state.known.length} von ${total} gewusst`}>
           {state.known.length}/{total}
         </small>
-        <button className="btn ghost small" onClick={() => confirm('Runde abbrechen und neu einrichten?') && setState(null)}>
-          Neu
+        <button className="btn ghost small" onClick={reset} aria-label="Fortschritt zurücksetzen">
+          Zurücksetzen
         </button>
       </div>
       <div className="card flashcard stack cram-card">
         <div className="meta">
           <span className="chip">Notfall-Modus</span>
           {state.misses[card.id] ? <span className="chip">{state.misses[card.id]}× nicht gewusst</span> : null}
+          {state.unsure?.[card.id] ? <span className="chip">{state.unsure[card.id]}× unsicher</span> : null}
         </div>
         <Rich text={card.front} cloze={card.type === 'cloze' ? (revealed ? 'back' : 'front') : 'none'} />
         {revealed && (
@@ -199,11 +207,12 @@ export function Cram() {
       ) : (
         <div className="row cram-buttons">
           <button className="btn grow" onClick={() => answer(false)}>Nicht gewusst</button>
+          <button className="btn grow" onClick={() => answer('unsure')}>Unsicher</button>
           <button className="btn primary grow" onClick={() => answer(true)}>Gewusst</button>
         </div>
       )}
       <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>
-        Noch {state.queue.length} offen · Lernstand bleibt unverändert
+        Noch {openCram(state)} offen{state.later?.length ? ` (davon ${state.later.length} unsicher – kommen zum Schluss)` : ''} · Lernstand bleibt unverändert
       </p>
     </>
   )
