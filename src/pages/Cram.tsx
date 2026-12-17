@@ -5,6 +5,8 @@ import { db, type StudyCard } from '../lib/db'
 import { sortPackages } from '../lib/stats'
 import { answerCram, cramCards, loadCram, repeatMissed, saveCram, startCram, type CramState } from '../lib/cram'
 import { Rich } from '../components/Rich'
+import { SlideViewer } from '../components/SlideViewer'
+import { useActive } from '../state'
 import { PageHeader, Progress } from '../components/ui'
 
 /** Antwortseite einer Karte – Auswahl- und Zuordnen-Karten zeigen die Lösung direkt, ohne Abfrage. */
@@ -37,6 +39,7 @@ function Answer({ card }: { card: StudyCard }) {
 
 export function Cram() {
   const { id = '' } = useParams()
+  const { profile } = useActive()
   const data = useLiveQuery(async () => ({
     exam: await db.exams.get(id),
     packages: sortPackages(await db.packages.where('examId').equals(id).toArray()),
@@ -46,6 +49,7 @@ export function Cram() {
   const [chosen, setChosen] = useState<string[] | null>(null)
   const [mixed, setMixed] = useState(true)
   const [revealed, setRevealed] = useState(false)
+  const [showSlide, setShowSlide] = useState(false)
 
   useEffect(() => saveCram(id, state), [id, state])
 
@@ -54,7 +58,7 @@ export function Cram() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!state?.queue.length) return
+      if (!state?.queue.length || showSlide) return
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault()
         setRevealed(true)
@@ -75,6 +79,7 @@ export function Cram() {
   function answer(knew: boolean) {
     setState((s) => (s ? answerCram(s, knew) : s))
     setRevealed(false)
+    setShowSlide(false)
   }
 
   function start() {
@@ -164,9 +169,30 @@ export function Cram() {
           <>
             <hr />
             <Answer card={card} />
+            {card.source && (card.source.file || card.source.slide !== undefined) && (
+              <div className="source row between">
+                <span>
+                  Quelle: {card.source.file ?? 'Skript'}
+                  {card.source.slide !== undefined && `, Folie ${card.source.slide}`}
+                </span>
+                {card.source.file && (card.source.page || Number(card.source.slide) > 0) && (
+                  <button className="btn small ghost" style={{ color: 'var(--accent)' }} onClick={() => setShowSlide(true)}>
+                    Folie ansehen
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
+      {showSlide && card.source?.file && (
+        <SlideViewer
+          file={card.source.file}
+          page={card.source.page ?? Number(card.source.slide)}
+          profileId={profile.id}
+          onClose={() => setShowSlide(false)}
+        />
+      )}
       {!revealed ? (
         <button className="btn primary block" onClick={() => setRevealed(true)}>Antwort zeigen</button>
       ) : (
