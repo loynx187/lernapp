@@ -648,3 +648,10 @@ details.explain[open] > summary::after { transform: rotate(90deg); }
 .widget[data-motif='chart'] { --motif: url('./assets/kritzel/gipfel.svg'); }
 .widget[data-motif='download'] { --motif: url('./assets/kritzel/pfeil.svg'); }
 .widget[data-motif='plus'], .widget[data-motif='settings'] { --motif: url('./assets/kritzel/flocke.svg'); }
+
+/* Notfall-Lernmodus */
+.cram-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cram-list li { display: flex; gap: 6px; align-items: baseline; }
+.cram-list li.wrong { opacity: .55; }
+.cram-list .content { display: inline; }
+.cram-buttons { gap: 10px; }

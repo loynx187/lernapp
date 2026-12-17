@@ -18,6 +18,7 @@ import { Help } from './pages/Help'
 import { DropboxImport } from './pages/DropboxImport'
 import { SemesterForm } from './pages/SemesterForm'
 import { MockExam } from './pages/MockExam'
+import { Cram } from './pages/Cram'
 import { FsrsSettings } from './pages/FsrsSettings'
 import { Documents } from './pages/Documents'
 import { SyncProvider } from './sync-state'
@@ -74,6 +75,7 @@ function Shell() {
         <Route path="/erinnerung/:id" element={<ReminderForm />} />
         <Route path="/semester/neu" element={<SemesterForm />} />
         <Route path="/probeklausur/:id" element={<MockExam />} />
+        <Route path="/notfall/:id" element={<Cram />} />
         <Route path="/lernalgorithmus" element={<FsrsSettings />} />
         <Route path="/unterlagen" element={<Documents />} />
         <Route path="/semester/:id" element={<SemesterForm />} />
