@@ -41,6 +41,7 @@ Eigene Weiterentwicklungen in einem Fork sind willkommen – wie das geht und we
 
 ## Versionen
 
+- **1.35.4** – Notfall-Lernmodus: Kernelemente (fett geschrieben) sind jetzt gelb hinterlegt wie mit einem Textmarker statt rot geschrieben – auch im dunklen Design gut lesbar.
 - **1.35.3** – Behoben: Aus dem Notfall-Lernmodus kam man nicht zurück zur Übersicht – ✕ führte zur Prüfungsseite und deren „Zurück“ wieder in den Notfall-Lernmodus. Jetzt führt ✕ zur Übersicht (wie in der Lernsitzung), am Ende gibt es zusätzlich „Zur Übersicht“.
 - **1.35.2** – Notfall-Lernmodus: Fett geschriebene Kernelemente auf den Karten erscheinen rot – auf Frage und Antwort.
 - **1.35.1** – Notfall-Lernmodus: Nach dem Aufdecken stehen Quelle und „Folie ansehen“ wie in der normalen Lernsitzung – die Folie im Skript öffnet sich direkt.

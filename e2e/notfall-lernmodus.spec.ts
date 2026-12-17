@@ -36,7 +36,7 @@ test('Notfall-Lernmodus: alle Karten am Stück, nicht gewusste kommen wieder, Le
   expect(errors).toEqual([])
 })
 
-test('Notfall-Lernmodus: fett geschriebene Kernelemente erscheinen rot', async ({ page }) => {
+test('Notfall-Lernmodus: fett geschriebene Kernelemente sind gelb markiert wie mit einem Textmarker', async ({ page }) => {
   const errors = collectErrors(page)
   await onboard(page)
   await createExam(page, 'Technische Mechanik')
@@ -52,16 +52,12 @@ test('Notfall-Lernmodus: fett geschriebene Kernelemente erscheinen rot', async (
     if (await page.locator('.cram-card strong').count()) break
     await page.getByRole('button', { name: 'Gewusst', exact: true }).click()
   }
-  const color = await page.locator('.cram-card strong').first().evaluate((el) => getComputedStyle(el).color)
-  const bad = await page.evaluate(() => {
-    const probe = document.createElement('span')
-    probe.style.color = 'var(--bad)'
-    document.body.appendChild(probe)
-    const c = getComputedStyle(probe).color
-    probe.remove()
-    return c
+  const style = await page.locator('.cram-card strong').first().evaluate((el) => {
+    const s = getComputedStyle(el)
+    return { bg: s.backgroundColor, color: s.color }
   })
-  expect(color).toBe(bad)
+  expect(style.bg).toBe('rgb(255, 228, 92)')
+  expect(style.color).toBe('rgb(27, 27, 27)')
   expect(errors).toEqual([])
 })
 

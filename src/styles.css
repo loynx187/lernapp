@@ -655,5 +655,13 @@ details.explain[open] > summary::after { transform: rotate(90deg); }
 .cram-list li.wrong { opacity: .55; }
 .cram-list .content { display: inline; }
 .cram-buttons { gap: 10px; }
-/* Notfall-Lernmodus: fett geschriebene Kernelemente rot hervorheben */
-.cram-card strong, .cram-card b { color: var(--bad); }
+/* Notfall-Lernmodus: fett geschriebene Kernelemente wie mit einem gelben Textmarker hervorheben.
+   Feste dunkle Schrift, damit der Text auch im dunklen Design auf dem Gelb lesbar bleibt. */
+.cram-card strong, .cram-card b {
+  background: #ffe45c;
+  color: #1b1b1b;
+  padding: 0 .15em;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
