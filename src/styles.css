@@ -655,3 +655,5 @@ details.explain[open] > summary::after { transform: rotate(90deg); }
 .cram-list li.wrong { opacity: .55; }
 .cram-list .content { display: inline; }
 .cram-buttons { gap: 10px; }
+/* Notfall-Lernmodus: fett geschriebene Kernelemente rot hervorheben */
+.cram-card strong, .cram-card b { color: var(--bad); }

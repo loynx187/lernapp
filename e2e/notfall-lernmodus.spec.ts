@@ -35,3 +35,32 @@ test('Notfall-Lernmodus: alle Karten am Stück, nicht gewusste kommen wieder, Le
   expect(await countRows(page, 'reviews')).toBe(reviewsBefore)
   expect(errors).toEqual([])
 })
+
+test('Notfall-Lernmodus: fett geschriebene Kernelemente erscheinen rot', async ({ page }) => {
+  const errors = collectErrors(page)
+  await onboard(page)
+  await createExam(page, 'Technische Mechanik')
+  await importPackage(page)
+  await page.goto('./#/pruefungen')
+  await page.locator('a.card.link', { hasText: 'Technische Mechanik' }).click()
+  await page.getByRole('link', { name: 'Notfall-Lernmodus' }).click()
+  await page.getByLabel('Karten mischen').uncheck()
+  await page.getByRole('button', { name: /Karten lernen$/ }).click()
+  // So lange weiterblättern, bis eine Karte fett geschriebenen Text enthält
+  for (let i = 0; i < 20 && !(await page.locator('.cram-card strong').count()); i++) {
+    await page.getByRole('button', { name: 'Antwort zeigen' }).click()
+    if (await page.locator('.cram-card strong').count()) break
+    await page.getByRole('button', { name: 'Gewusst', exact: true }).click()
+  }
+  const color = await page.locator('.cram-card strong').first().evaluate((el) => getComputedStyle(el).color)
+  const bad = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--bad)'
+    document.body.appendChild(probe)
+    const c = getComputedStyle(probe).color
+    probe.remove()
+    return c
+  })
+  expect(color).toBe(bad)
+  expect(errors).toEqual([])
+})

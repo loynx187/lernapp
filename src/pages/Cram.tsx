@@ -159,7 +159,7 @@ export function Cram() {
           Neu
         </button>
       </div>
-      <div className="card flashcard stack">
+      <div className="card flashcard stack cram-card">
         <div className="meta">
           <span className="chip">Notfall-Modus</span>
           {state.misses[card.id] ? <span className="chip">{state.misses[card.id]}× nicht gewusst</span> : null}
